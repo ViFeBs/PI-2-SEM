@@ -15,8 +15,8 @@
 
 
 //variavies globais
-char inimigosCapturados[2];
-char inimigosPrioridade[2];
+char inimigosCapturados[5];
+char inimigosPrioridade[5];
 int contador;
 bool inventarioCheio;
 bool faseIniciada;
@@ -46,6 +46,7 @@ int main()
     //variavel de controle do game loop
     bool running = true;
     int fase = 0;
+    int faseAtual = 0;
     faseIniciada = false;
     inventarioCheio = false;
     contador = 0;
@@ -72,7 +73,7 @@ int main()
 
     //carregar imagem
     ALLEGRO_BITMAP* image = al_load_bitmap("cat.png");
-    ALLEGRO_BITMAP* spritesInimigo = al_load_bitmap("enemies_sprites.png");
+    ALLEGRO_BITMAP* spriteSheet = al_load_bitmap("spritsheet.png");
     ALLEGRO_BITMAP* card = al_load_bitmap("card.png");   //card das perguntas
 
     //carregar fila de eventos para observar os eventos do teclado
@@ -96,6 +97,7 @@ int main()
     struct Inimigo i5 = { 590,120,100,'S' };
 
     Inimigo* arr_inimigos[5] = {&i1, &i2, &i3, &i4, &i5};
+    int qtdArr_inimigos = 5;
 
     //inimigos da fase 2 (graficos de funcoes, veja o stage-2.h)
     struct Inimigo f1 = { 150,120,100,0 };
@@ -113,18 +115,46 @@ int main()
     Porta p = { 1200,1280,300,400, 2};
     //ativa o timer
     al_start_timer(timer);
+    faseIniciada = false;
 
     while (running) {
-
+        
+        faseAtual = fase;
         ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
         ALLEGRO_COLOR black = al_map_rgb(0, 0, 0);
+        ALLEGRO_COLOR white = al_map_rgb(255, 255, 255);
+        ALLEGRO_COLOR yellow = al_map_rgb(227, 176, 36);
+        ALLEGRO_COLOR darkred = al_map_rgb(150, 2, 2);
 
         //ativa os eventos
         ALLEGRO_EVENT event;
         al_wait_for_event(fila, &event);
 
         //desenhar elementos na tela
-        al_clear_to_color(al_map_rgb(156, 165, 181));
+        al_clear_to_color(al_map_rgb(255, 255, 255));
+        if (fase != 0) {
+            al_draw_scaled_bitmap(
+                spriteSheet,                     // A sprite sheet carregada
+                0, 0,                           // Posição X e Y do quadro na imagem original
+                1000,                                 // Largura do recorte
+                572,                                 // Altura do recorte
+                0, 0,                               // Onde desenhar na tela
+                1280, 720,                          // Escala
+                0                                   // Flags (ex: ALLEGRO_FLIP_HORIZONTAL)
+            );
+        }
+
+        char vida[20];
+        snprintf(vida, sizeof(vida), "%d", p1.life);
+        if (p1.life > 0) {
+            float lifebarfim = 50 + (p1.life / 100.0f) * 250.0f;
+            al_draw_filled_rectangle(50, 50, 300, 70, darkred);
+            al_draw_filled_rectangle(50, 50, lifebarfim, 70, red);
+        }
+        al_draw_text(font, white, 175, 55, ALLEGRO_ALIGN_CENTER, vida);
+        al_draw_text(font, black, 40, 55, ALLEGRO_ALIGN_CENTER, "HP: ");
+
+        
 
         //inimigos da fase em que o jogador esta
         Inimigo** inimigosAtuais = arr_inimigos;
@@ -151,42 +181,84 @@ int main()
         }
         //fase 1
         if (fase == 1) {
-            
-            fase_1(arr_inimigos, font, condicao, p1, image, inventarioCheio, lifebar, spritesInimigo, &p);
-            
+            if (!faseIniciada) {
+                i1.x = 150;
+                i1.y = 120;
+                i1.vida = 100;
+                i1.letra = 'D'; 
+
+                i2.x = 260;
+                i2.y = 120;
+                i2.vida = 100;
+                i2.letra = 'O';
+
+                i3.x = 370;
+                i3.y = 120;
+                i3.vida = 100;
+                i3.letra = 'I';
+
+                i4.x = 480;
+                i4.y = 120;
+                i4.vida = 100;
+                i4.letra = 'B';
+
+                i5.x = 590;
+                i5.y = 120;
+                i5.vida = 100;
+                i5.letra = 'A';
+
+                arr_inimigos[0] = &i1;
+                arr_inimigos[1] = &i2;
+                arr_inimigos[2] = &i3;
+                arr_inimigos[3] = &i4;
+                arr_inimigos[4] = &i5;
+
+                faseIniciada = true;
+            }
+            fase_1(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
-        //fase 2: puzzle de funcoes
+        //faseaa 2: puzzle de funcoes
         if (fase == 2) {
             condicao = false;
-            //colisão interação com a porta
-            al_draw_filled_rectangle(900, 200, 1200, 720, red);
-
-            //"Porta"
-            if (!condicao)
-                al_draw_filled_rectangle(1200, 10, 1280, 720, yellow);
+            if (!faseIniciada)
+                p.destino = 3;
+            
             //a porta so abre depois de responder todas as perguntas
             if (perguntaAtual >= TOTAL_PERGUNTAS)
                 condicao = true;
             else
                 condicao = false;
 
+            //"Porta"
+            if (!condicao)
+                al_draw_filled_rectangle(p.x1, p.y1, p.x2, p.y2, yellow);
+            else
+                al_draw_filled_rectangle(p.x1, p.y1, p.x2, p.y2, black);
+
             fase_2(arr_funcoes, perguntaAtual, tempoErro, font, condicao, p1, image, card);
         }
         //fim do jogo
         if (fase == 3) {
-            desenhaTextoGrande(font, black, 640, 320, 3, "Parabens! Voce terminou o jogo.");
-            desenhaTextoGrande(font, black, 640, 370, 2, "Aperte ESC para sair");
+            desenhaTextoGrande(font, white, 640, 320, 3, "Parabens! Voce terminou o jogo.");
+            desenhaTextoGrande(font, white, 640, 370, 2, "Aperte ESC para sair");
             if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE)
                 running = false;
             if (event.type == ALLEGRO_EVENT_KEY_DOWN && event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
                 running = false;
         }
+
+        al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
         if (fase == 1 || fase == 2) {
+            exibeInventario(inimigosCapturados, spriteSheet);
             switch (event.type)
             {
                 case ALLEGRO_EVENT_TIMER:
 
-
+                    
+                    if (fase != faseAtual) {
+                        for (int b = 0; b < 100; b++)
+                            bullet[b].estado = 0;
+                    }
                     verificaAtaque(inimigosAtuais, &p1);
 
                     //jogador morreu: volta pro menu e reseta tudo
@@ -195,7 +267,7 @@ int main()
                         p1.life = 100;
                         p1.x = 150;
                         p1.y = 500;
-                        limpaInventario(spritesInimigo, inimigosCapturados, &inventarioCheio, &contador);
+                        limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &contador);
                         condicao = false;
                         resetaInimigos(&i1, &i2, &i3, &i4, &i5);
                         resetaInimigosFuncao(arr_funcoes);
@@ -234,7 +306,7 @@ int main()
                     }
 
                     if (condicao)
-                        checkaPorta(&p1, &p, &fase);
+                        checkaPorta(&p1, &p, &fase,&faseIniciada);
                     if (tempoErro > 0)
                         tempoErro--;
 
@@ -247,35 +319,12 @@ int main()
                         if (p1.y < 670)
                             p1.y += p1.speed;
                     if (key[ALLEGRO_KEY_A]) {
-                        if (fase != 1) {
-                            p1.x -= p1.speed;
-                            if (p1.x < 0) {
-                                fase--;
-                                p1.x = 1280;
-                                condicao = true;
-                                //as balas nao passam de uma fase para outra
-                                for (int b = 0; b < MAX_BALAS; b++)
-                                    bullet[b].estado = 0;
-                            }
-                        }
-                        else if (p1.x > 50)
+                         if (p1.x > 50)
                             p1.x -= p1.speed;
                     }
                     if (key[ALLEGRO_KEY_D]) {
-                        if (!condicao) {
-                            if ((p1.x < 1280))
-                                p1.x += p1.speed;
-                        }
-                        else {
+                        if ((p1.x < 1280))
                             p1.x += p1.speed;
-                        }
-                        if (p1.x > 1280) {
-                            fase++;
-                            p1.x = 0;
-                            //as balas nao passam de uma fase para outra
-                            for (int b = 0; b < MAX_BALAS; b++)
-                                bullet[b].estado = 0;
-                        }
                     }
 
                     // movimentação de todas as balas ativas
@@ -324,10 +373,6 @@ int main()
                         key[i] &= ~KEY_SEEN;
                     break;
 
-
-                case ALLEGRO_EVENT_MOUSE_AXES:
-                    al_draw_line(p1.x, p1.y, event.mouse.x, event.mouse.y, red, 5);
-                    break;
 
                 case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN:
                     //fase 1: botao direito captura a letra
@@ -414,7 +459,7 @@ int main()
                         if (collide(p1.x - 45, p1.y + 47, p1.x + 40, p1.y - 44, 900, 200, 1280, 720)) {
                             if (checkar(arr_inimigos, inimigosCapturados, inimigosPrioridade, &contador, &inventarioCheio)) {
                                 condicao = true;
-                                limpaInventario(spritesInimigo, inimigosCapturados, &inventarioCheio, &contador);
+                                limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &contador);
                             }
                             else
                                 p1.life = p1.life - 40;
@@ -450,7 +495,7 @@ int main()
 
     al_destroy_display(display);
     al_destroy_bitmap(image);
-    al_destroy_bitmap(spritesInimigo);
+    al_destroy_bitmap(spriteSheet);
     if (card != NULL)
         al_destroy_bitmap(card);
     printf("retornou ao console");

@@ -99,7 +99,7 @@ void exibeInventario(char* inimigos, ALLEGRO_BITMAP* spritesInimigo) {
     //x 280 posicao inial do alfabeto
     //y 25 começa o alfabeto
     float src_x = 0;
-    float src_y = 120;
+    float src_y = 600;
 
     float destX = 40;
     float destY = 70;
@@ -107,21 +107,9 @@ void exibeInventario(char* inimigos, ALLEGRO_BITMAP* spritesInimigo) {
     for (int i = 0; i < 2; i++) {
         char c = inimigos[i];
         if (c >= 'A' && c <= 'Z') {
+
             int indice = c - 'A';              // A=0, B=1, ... Z=25
-
-            if (c <= 'I') {
-                // primeira linha: A-I
-                src_x = (indice * 14);
-            }
-            else if (c <= 'R') {
-                src_x = (c - 'J') * 14;
-                src_y = 140;
-            }
-            else {
-                src_x = ((c - 'S') * 14);
-                src_y = 160;
-            }
-
+            src_x = (indice * 14);
             al_draw_scaled_bitmap(
                 spritesInimigo,                     // A sprite sheet carregada
                 src_x, src_y,                       // Posição X e Y do quadro na imagem original
@@ -187,28 +175,8 @@ void animaInimigos(Inimigo* arr[], ALLEGRO_BITMAP* spritesInimigo) {
         char letra = arr[i]->letra;
         float src_x, src_y;
 
-
-        if (letra <= 'E') {
-            src_y = 0;
-            src_x = (letra - 'A') * 28;
-        }
-        else if (letra <= 'I') {
-            src_y = 20;
-            src_x = (letra - 'E') * 28;
-        }
-        else if (letra <= 'N') {
-            src_y = 40;
-            src_x = (letra - 'J') * 28;
-        }
-        else if (letra <= 'R') {
-            src_y = 60;
-            src_x = (letra - 'N') * 14;
-        }
-        else if (letra <= 'W') {
-            src_y = 80;
-            src_x = (letra - 'S') * 28;
-        }
-
+        src_y = 580;
+        src_x = (letra - 'A') * 28;
 
         al_draw_scaled_bitmap(
             spritesInimigo,                           // A sprite sheet carregada
@@ -262,11 +230,12 @@ bool checkar(Inimigo* arr[], char* inimigosCapturados, char* inimigosPrioridade,
     return false;
 }
 
-void checkaPorta(Player* p1, Porta* p,int* fase) {
+void checkaPorta(Player* p1, Porta* p,int* fase, bool* faseiniciada) {
     if (collide(p1->x - 40, p1->y - 40, p1->x + 40, p1->y + 40, p->x1, p->y1, p->x2, p->y2)) {
         (*fase) = p->destino;
         p1->x = 50;
         p1->y = 500;
+        (*faseiniciada) = false;
     }
 }
 
