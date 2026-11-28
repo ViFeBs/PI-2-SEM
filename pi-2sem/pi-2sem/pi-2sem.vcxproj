@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="main.c" />
     <ClCompile Include="stage-1.c" />
+    <ClCompile Include="stage-3.c" />
     <ClCompile Include="utils.c" />
     <ClCompile Include="stage-2.c" />
   </ItemGroup>
@@ -29,6 +30,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stage-1.h" />
+    <ClInclude Include="stage-3.h" />
     <ClInclude Include="structs.h" />
     <ClInclude Include="utils.h" />
     <ClInclude Include="stage-2.h" />

@@ -90,11 +90,11 @@ int main()
     memset(key, 0, sizeof(key));
 
 
-    struct Inimigo i1 = { 150,120,100,'D' };
-    struct Inimigo i2 = { 260,120,100,'O' };
-    struct Inimigo i3 = { 370,120,100,'A' };
-    struct Inimigo i4 = { 480,120,100,'B' };
-    struct Inimigo i5 = { 590,120,100,'S' };
+    struct Inimigo i1 = { 150,120,100,'D', false };
+    struct Inimigo i2 = { 260,120,100,'O', false };
+    struct Inimigo i3 = { 370,120,100,'A', false };
+    struct Inimigo i4 = { 480,120,100,'B', false };
+    struct Inimigo i5 = { 590,120,100,'S', false };
 
     Inimigo* arr_inimigos[5] = {&i1, &i2, &i3, &i4, &i5};
     int qtdArr_inimigos = 5;
@@ -158,7 +158,7 @@ int main()
 
         //inimigos da fase em que o jogador esta
         Inimigo** inimigosAtuais = arr_inimigos;
-        if (fase == 2)
+        if (fase == 7)
             inimigosAtuais = arr_funcoes;
 
         //game loop
@@ -217,11 +217,45 @@ int main()
             }
             fase_1(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
-        //faseaa 2: puzzle de funcoes
+        //fase 2
         if (fase == 2) {
+            if (!faseIniciada) {
+                i1.invuneravel = true;
+                i2.invuneravel = true;
+                i3.invuneravel = true;
+                i4.invuneravel = true;
+                i5.invuneravel = true;
+
+                arr_inimigos[0] = &i1;
+                arr_inimigos[1] = &i2;
+                arr_inimigos[2] = &i3;
+                arr_inimigos[3] = &i4;
+                arr_inimigos[4] = &i5;
+
+                condicao = true;
+                p.destino = 7;
+                p.x1 = 580;
+                p.y1 = 0;
+                p.x2 = 680;
+                p.y2 = 100;
+
+                p1.x = 640;
+                p1.y = 700;
+                faseIniciada = true;
+            }
+            fase_3(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+        }
+        //fase 7: puzzle de funcoes
+        if (fase == 7) {
             condicao = false;
-            if (!faseIniciada)
+            if (!faseIniciada) {
+                p.x1 = 1180;
+                p.x2 = 1280;
+                p.y1 = 300;
+                p.y2 = 400;
                 p.destino = 3;
+                faseIniciada = true;
+            }
             
             //a porta so abre depois de responder todas as perguntas
             if (perguntaAtual >= TOTAL_PERGUNTAS)
@@ -248,7 +282,7 @@ int main()
         }
 
         al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
-        if (fase == 1 || fase == 2) {
+        if (fase != 0 || fase != 3) {
             exibeInventario(inimigosCapturados, spriteSheet);
             switch (event.type)
             {
@@ -281,7 +315,7 @@ int main()
                     //move inimigos
                     for (int k = 0; k < 5; k++) {
                         float v = velocidades[k];
-                        if (fase == 2)
+                        if (fase == 7)
                             v = v / 2; //na fase 2 eles andam mais devagar para dar tempo de olhar o grafico
                         *inimigosAtuais[k] = moveInimigos(*inimigosAtuais[k], p1, v, inimigosAtuais, 5, k);
                     }
@@ -376,7 +410,7 @@ int main()
 
                 case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN:
                     //fase 1: botao direito captura a letra
-                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT && fase == 1) {
+                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT) {
                         if (event.mouse.x > (i1.x - 40) && event.mouse.x < (i1.x + 40) && event.mouse.y >(i1.y - 40) && event.mouse.y < (i1.y + 40)) {
                             if ((i1.vida > 0) && !inventarioCheio) {
                                 getInimigos(i1, inimigosCapturados, &contador, &inventarioCheio);
@@ -410,7 +444,7 @@ int main()
                         //printf("Mouse Clicado");
                     }
                     //fase 2: botao direito captura o grafico (responde a pergunta)
-                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT && fase == 2 && perguntaAtual < TOTAL_PERGUNTAS) {
+                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT && fase == 7 && perguntaAtual < TOTAL_PERGUNTAS) {
                         for (int k = 0; k < 5; k++) {
                             Inimigo* f = arr_funcoes[k];
                             if ((*f).vida > 0 &&

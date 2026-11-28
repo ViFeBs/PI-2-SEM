@@ -71,7 +71,7 @@ bool verificaColisao(Inimigo* arr[], Inimigo i1, int qtd, int pos) {
 }
 
 Inimigo moveInimigos(Inimigo i, Player p1, float v, Inimigo* arr[], int qtd, int pos) {
-    if (i.vida > 0) {
+    if (i.vida > 0 && i.invuneravel == false) {
         float enemyX = 0;
         float enemyY = 0;
         enemyX = p1.x - i.x;
@@ -126,6 +126,7 @@ void exibeInventario(char* inimigos, ALLEGRO_BITMAP* spritesInimigo) {
 
 void verificaAtaque(Inimigo* arr[], Player* p1) {
     for (int i = 0; i < 5; i++) {
+        if ((*arr[i]).invuneravel) break;
         if ((*arr[i]).vida <= 0) continue;
         if (collide((*p1).x - 40, (*p1).y - 40, (*p1).x + 40, (*p1).y + 40, (*arr[i]).x - 40, (*arr[i]).y - 40, (*arr[i]).x + 40, (*arr[i]).y + 40)) {
             (*p1).life--;
