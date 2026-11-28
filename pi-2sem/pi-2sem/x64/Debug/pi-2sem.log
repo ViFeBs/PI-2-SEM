@@ -1,9 +1,8 @@
-﻿  main.c
+﻿  stage-3.c
 E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\utils.h(32,6): warning C4028: o parâmetro formal 2 é diferente da declaração
-  (compilando o arquivo fonte 'main.c')
+  (compilando o arquivo fonte 'stage-3.c')
   
 E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\utils.h(32,6): warning C4028: o parâmetro formal 3 é diferente da declaração
-  (compilando o arquivo fonte 'main.c')
+  (compilando o arquivo fonte 'stage-3.c')
   
-E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(246,13): warning C4013: 'fase_3' indefinido; assumindo extern retornando int
   pi-2sem.vcxproj -> E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\x64\Debug\pi-2sem.exe

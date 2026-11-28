@@ -35,4 +35,5 @@ void fase_1(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, 
 
     animaInimigos(inimigos, spriteInimigos);
     exibeInventario(inimigosCapturados, spriteInimigos);
+    al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
 }

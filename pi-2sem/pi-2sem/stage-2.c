@@ -109,5 +109,5 @@ void fase_2(Inimigo* inimigos[], int perguntaAtual, int tempoErro, ALLEGRO_FONT*
         desenhaTextoGrande(font, red, 640, 640, 2, "Grafico errado! -20 de vida");
 
     //barra de vida (igual a da fase 1)
-    
+    al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
 }

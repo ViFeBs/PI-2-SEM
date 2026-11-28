@@ -243,7 +243,7 @@ int main()
                 p1.y = 700;
                 faseIniciada = true;
             }
-            fase_3(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+            fase_3(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event, &fila);
         }
         //fase 7: puzzle de funcoes
         if (fase == 7) {
@@ -281,7 +281,7 @@ int main()
                 running = false;
         }
 
-        al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
+        
         if (fase != 0 || fase != 3) {
             exibeInventario(inimigosCapturados, spriteSheet);
             switch (event.type)
@@ -317,6 +317,7 @@ int main()
                         float v = velocidades[k];
                         if (fase == 7)
                             v = v / 2; //na fase 2 eles andam mais devagar para dar tempo de olhar o grafico
+                        if (fase == 0) continue;
                         *inimigosAtuais[k] = moveInimigos(*inimigosAtuais[k], p1, v, inimigosAtuais, 5, k);
                     }
 
