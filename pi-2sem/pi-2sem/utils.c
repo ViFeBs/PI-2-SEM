@@ -22,7 +22,7 @@ void trajetoria_tiro(float y_cursor, float x_cursor,
 
 void mostraInimigos(char* arr) {
     int i;
-    for (i = 0; i < 2; i++)
+    for (i = 0; i < 5; i++)
         printf("%c", arr[i]);
 
 }
@@ -31,14 +31,14 @@ void mostraInimigos(char* arr) {
 void getInimigos(Inimigo inimigo, char* inimigosCapturados, int* contador, bool* inventarioCheio) {
     //printf("%c", inimigo);
     int i;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 5; i++) {
         if (inimigosCapturados[i] == 0) {
             inimigosCapturados[i] = inimigo.letra;
             (*contador)++;
             break;
         }
     }
-    if (*contador >= 2)
+    if (*contador == 5)
         *inventarioCheio = true;
     mostraInimigos(inimigosCapturados);
 }
@@ -104,7 +104,7 @@ void exibeInventario(char* inimigos, ALLEGRO_BITMAP* spritesInimigo) {
     float destX = 40;
     float destY = 70;
 
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 5; i++) {
         char c = inimigos[i];
         if (c >= 'A' && c <= 'Z') {
 
@@ -159,7 +159,7 @@ void resetaInimigos(Inimigo* i1, Inimigo* i2, Inimigo* i3, Inimigo* i4, Inimigo*
 }
 
 void limpaInventario(ALLEGRO_BITMAP* spritesInimigo, char* inimigosCapturados, bool* inventarioCheio, int* contador) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 5; i++) {
         inimigosCapturados[i] = 0;
     }
     *inventarioCheio = false;
@@ -204,30 +204,30 @@ void reviveInimigos(char* inimigosPrioridade, Inimigo* arr[], int qtd) {
 
 //função checkar puzzle
 //a resposta certa é "DO": precisa ter um D e um O no inventario
-bool checkar(Inimigo* arr[], char* inimigosCapturados, char* inimigosPrioridade, int* contador, bool* inventarioCheio) {
-    bool temD = false;
-    bool temO = false;
-    for (int i = 0; i < 2; i++) {
-        if (inimigosCapturados[i] == 'D' && !temD) {
-            temD = true;
-        }
-        else if (inimigosCapturados[i] == 'O' && !temO) {
-            temO = true;
-        }
-        else if (inimigosCapturados[i] != 0) {
-            //letra errada (ou repetida): tira do inventario
-            inimigosCapturados[i] = 0;
-            (*contador)--;
-            *inventarioCheio = false;
+bool checkarInimigos(Inimigo* arr[], char* inimigosCapturados, char* inimigosPrioridade, int* contador, bool* inventarioCheio, int* erros) {
+    int letrasCertas = 0;
+    bool checkada[5] = {false,false,false,false,false};
+    for (int i = 0; i < sizeof(inimigosCapturados); i++) {
+        for (int j = 0; j < sizeof(inimigosPrioridade); j++) {
+            if (inimigosCapturados[i] == inimigosPrioridade[j] && inimigosPrioridade[j] != 0 && inimigosCapturados[i] != 0) {
+                letrasCertas++;
+                checkada[i] = true;
+                break;
+            }
         }
     }
-    if (temD && temO)
-        return true;
 
-    inimigosPrioridade[0] = 'D';
-    inimigosPrioridade[1] = 'O';
-    reviveInimigos(inimigosPrioridade, arr, 5);
+    for (int k = 0; k < sizeof(inimigosCapturados); k++) {
+        for (int l = 0; l < sizeof(inimigosPrioridade); l++) {
+            if (!checkada[k] && inimigosCapturados[k] != inimigosPrioridade[l] && inimigosPrioridade[l] != 0 && inimigosCapturados[k] != 0) {
+                (*erros)++;
+                inimigosCapturados[k] = 0;
+                break;
+            }
+        }
+    }
 
+    if ((*contador) == letrasCertas) return true;
     return false;
 }
 

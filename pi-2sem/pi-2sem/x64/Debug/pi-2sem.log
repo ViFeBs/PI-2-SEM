@@ -1,8 +1,20 @@
-﻿  stage-3.c
-E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\utils.h(32,6): warning C4028: o parâmetro formal 2 é diferente da declaração
-  (compilando o arquivo fonte 'stage-3.c')
-  
-E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\utils.h(32,6): warning C4028: o parâmetro formal 3 é diferente da declaração
-  (compilando o arquivo fonte 'stage-3.c')
-  
+﻿  main.c
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(270,140): warning C4047: 'função': 'ALLEGRO_EVENT_QUEUE *' difere em níveis de indireção de 'ALLEGRO_EVENT_QUEUE **'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(270,140): warning C4024: 'fase_3': tipos diferentes para parâmetro formal e real 13
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(460,29): warning C4047: 'função': 'char *' difere em níveis de indireção de 'char (*)[5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(460,29): warning C4024: 'exibeInventario': tipos diferentes para parâmetro formal e real 1
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(598,49): warning C4047: 'função': 'char *' difere em níveis de indireção de 'char (*)[5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(598,49): warning C4024: 'getInimigos': tipos diferentes para parâmetro formal e real 2
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(604,49): warning C4047: 'função': 'char *' difere em níveis de indireção de 'char (*)[5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(604,49): warning C4024: 'getInimigos': tipos diferentes para parâmetro formal e real 2
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(610,49): warning C4047: 'função': 'char *' difere em níveis de indireção de 'char (*)[5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(610,49): warning C4024: 'getInimigos': tipos diferentes para parâmetro formal e real 2
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(616,49): warning C4047: 'função': 'char *' difere em níveis de indireção de 'char (*)[5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(616,49): warning C4024: 'getInimigos': tipos diferentes para parâmetro formal e real 2
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(622,49): warning C4047: 'função': 'char *' difere em níveis de indireção de 'char (*)[5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(622,49): warning C4024: 'getInimigos': tipos diferentes para parâmetro formal e real 2
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(676,63): warning C4047: 'função': 'char **' difere em níveis de indireção de 'char [5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(676,63): warning C4024: 'checkarInimigos': tipos diferentes para parâmetro formal e real 2
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(676,83): warning C4047: 'função': 'char **' difere em níveis de indireção de 'char [5]'
+E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\pi-2sem\main.c(676,83): warning C4024: 'checkarInimigos': tipos diferentes para parâmetro formal e real 3
   pi-2sem.vcxproj -> E:\projetos\Projetos GIT\PI-2-SEM\pi-2sem\x64\Debug\pi-2sem.exe

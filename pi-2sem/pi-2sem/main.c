@@ -11,6 +11,10 @@
 #include "Structs.h"
 #include "stage-1.h"
 #include "stage-2.h"
+#include "stage-3.h"
+#include "stage-4.h"
+#include "stage-5.h"
+#include "stage-6.h"
 #include "utils.h"
 
 
@@ -18,6 +22,8 @@
 char inimigosCapturados[5];
 char inimigosPrioridade[5];
 int contador;
+int iventario;
+int erros;
 bool inventarioCheio;
 bool faseIniciada;
 
@@ -116,6 +122,8 @@ int main()
     //ativa o timer
     al_start_timer(timer);
     faseIniciada = false;
+    iventario = 0;
+    erros = 0;
 
     while (running) {
         
@@ -207,12 +215,26 @@ int main()
                 i5.vida = 100;
                 i5.letra = 'A';
 
+                i1.invuneravel = false;
+                i2.invuneravel = false;
+                i3.invuneravel = false;
+                i4.invuneravel = false;
+                i5.invuneravel = false;
+
                 arr_inimigos[0] = &i1;
                 arr_inimigos[1] = &i2;
                 arr_inimigos[2] = &i3;
                 arr_inimigos[3] = &i4;
                 arr_inimigos[4] = &i5;
 
+                inimigosPrioridade[0] = 'D';
+                inimigosPrioridade[1] = 'O';
+                contador = 2;
+                p.x1 = 1180;
+                p.x2 = 1280;
+                p.y1 = 300;
+                p.y2 = 400;
+                p.destino = 2;
                 faseIniciada = true;
             }
             fase_1(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
@@ -233,7 +255,7 @@ int main()
                 arr_inimigos[4] = &i5;
 
                 condicao = true;
-                p.destino = 7;
+                p.destino = 3;
                 p.x1 = 580;
                 p.y1 = 0;
                 p.x2 = 680;
@@ -241,19 +263,171 @@ int main()
 
                 p1.x = 640;
                 p1.y = 700;
+
+                contador = 0;
                 faseIniciada = true;
             }
             fase_3(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event, &fila);
+        }
+        if (fase == 3) {
+            if (!faseIniciada) {
+                i1.x = 150;
+                i1.y = 120;
+                i1.vida = 100;
+                i1.letra = 'G';
+
+                i2.x = 260;
+                i2.y = 120;
+                i2.vida = 100;
+                i2.letra = 'O';
+
+                i3.x = 370;
+                i3.y = 120;
+                i3.vida = 100;
+                i3.letra = 'E';
+
+                i4.x = 480;
+                i4.y = 120;
+                i4.vida = 100;
+                i4.letra = 'S';
+
+                i5.x = 590;
+                i5.y = 120;
+                i5.vida = 100;
+                i5.letra = 'Y';
+
+                i1.invuneravel = false;
+                i2.invuneravel = false;
+                i3.invuneravel = false;
+                i4.invuneravel = false;
+                i5.invuneravel = false;
+
+                arr_inimigos[0] = &i1;
+                arr_inimigos[1] = &i2;
+                arr_inimigos[2] = &i3;
+                arr_inimigos[3] = &i4;
+                arr_inimigos[4] = &i5;
+
+                inimigosPrioridade[0] = 'G';
+                inimigosPrioridade[1] = 'O';
+                inimigosPrioridade[2] = 'E';
+                inimigosPrioridade[3] = 'S';
+                contador = 4;
+                iventario = 0;
+                p1.x = 150;
+                p1.y = 500;
+                condicao = false;
+                p.x1 = 1180;
+                p.x2 = 1280;
+                p.y1 = 300;
+                p.y2 = 400;
+                p.destino = 4;
+
+                faseIniciada = true;
+            }
+            fase_4(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+        }
+        if (fase == 4) {
+            if (!faseIniciada) {
+                i1.invuneravel = true;
+                i2.invuneravel = true;
+                i3.invuneravel = true;
+                i4.invuneravel = true;
+                i5.invuneravel = true;
+
+                arr_inimigos[0] = &i1;
+                arr_inimigos[1] = &i2;
+                arr_inimigos[2] = &i3;
+                arr_inimigos[3] = &i4;
+                arr_inimigos[4] = &i5;
+
+                condicao = true;
+                p.destino = 5;
+                p.x1 = 580;
+                p.y1 = 0;
+                p.x2 = 680;
+                p.y2 = 100;
+
+                p1.x = 640;
+                p1.y = 700;
+
+                contador = 0;
+                faseIniciada = true;
+            }
+            fase_5(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+        }
+        if (fase == 5) {
+            if (!faseIniciada) {
+                i1.x = 150;
+                i1.y = 120;
+                i1.vida = 100;
+                i1.letra = 'B';
+
+                i2.x = 260;
+                i2.y = 120;
+                i2.vida = 100;
+                i2.letra = 'U';
+
+                i3.x = 370;
+                i3.y = 120;
+                i3.vida = 100;
+                i3.letra = 'E';
+
+                i4.x = 480;
+                i4.y = 120;
+                i4.vida = 100;
+                i4.letra = 'S';
+
+                i5.x = 590;
+                i5.y = 120;
+                i5.vida = 100;
+                i5.letra = 'Y';
+
+                i1.invuneravel = false;
+                i2.invuneravel = false;
+                i3.invuneravel = false;
+                i4.invuneravel = false;
+                i5.invuneravel = false;
+
+                arr_inimigos[0] = &i1;
+                arr_inimigos[1] = &i2;
+                arr_inimigos[2] = &i3;
+                arr_inimigos[3] = &i4;
+                arr_inimigos[4] = &i5;
+
+                inimigosPrioridade[0] = 'B';
+                inimigosPrioridade[1] = 'U';
+                inimigosPrioridade[2] = 'Y';
+                inimigosPrioridade[3] = 0;
+                contador = 3;
+                iventario = 0;
+                p1.x = 150;
+                p1.y = 500;
+                condicao = false;
+                p.x1 = 1180;
+                p.x2 = 1280;
+                p.y1 = 300;
+                p.y2 = 400;
+                p.destino = 7;
+
+                faseIniciada = true;
+            }
+            fase_6(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
         //fase 7: puzzle de funcoes
         if (fase == 7) {
             condicao = false;
             if (!faseIniciada) {
+                i1.invuneravel = true;
+                i2.invuneravel = true;
+                i3.invuneravel = true;
+                i4.invuneravel = true;
+                i5.invuneravel = true;
                 p.x1 = 1180;
                 p.x2 = 1280;
                 p.y1 = 300;
                 p.y2 = 400;
-                p.destino = 3;
+                p.destino = 8;
                 faseIniciada = true;
             }
             
@@ -272,7 +446,7 @@ int main()
             fase_2(arr_funcoes, perguntaAtual, tempoErro, font, condicao, p1, image, card);
         }
         //fim do jogo
-        if (fase == 3) {
+        if (fase == 8) {
             desenhaTextoGrande(font, white, 640, 320, 3, "Parabens! Voce terminou o jogo.");
             desenhaTextoGrande(font, white, 640, 370, 2, "Aperte ESC para sair");
             if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE)
@@ -282,8 +456,8 @@ int main()
         }
 
         
-        if (fase != 0 || fase != 3) {
-            exibeInventario(inimigosCapturados, spriteSheet);
+        if (fase != 0 || fase != 8) {
+            exibeInventario(&inimigosCapturados, spriteSheet);
             switch (event.type)
             {
                 case ALLEGRO_EVENT_TIMER:
@@ -301,10 +475,16 @@ int main()
                         p1.life = 100;
                         p1.x = 150;
                         p1.y = 500;
-                        limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &contador);
+                        limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &iventario);
                         condicao = false;
-                        resetaInimigos(&i1, &i2, &i3, &i4, &i5);
-                        resetaInimigosFuncao(arr_funcoes);
+                        faseIniciada = false;
+                        iventario = 0;
+                        i1.invuneravel = true;
+                        i2.invuneravel = true;
+                        i3.invuneravel = true;
+                        i4.invuneravel = true;
+                        i5.invuneravel = true;
+
                         perguntaAtual = 0;
                         tempoErro = 0;
                         for (int b = 0; b < MAX_BALAS; b++)
@@ -411,34 +591,35 @@ int main()
 
                 case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN:
                     //fase 1: botao direito captura a letra
+                   
                     if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT) {
                         if (event.mouse.x > (i1.x - 40) && event.mouse.x < (i1.x + 40) && event.mouse.y >(i1.y - 40) && event.mouse.y < (i1.y + 40)) {
                             if ((i1.vida > 0) && !inventarioCheio) {
-                                getInimigos(i1, inimigosCapturados, &contador, &inventarioCheio);
+                                getInimigos(i1, &inimigosCapturados, &iventario, &inventarioCheio);
                                 i1.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i2.x - 40) && event.mouse.x < (i2.x + 40) && event.mouse.y >(i2.y - 40) && event.mouse.y < (i2.y + 40)) {
                             if ((i2.vida > 0) && !inventarioCheio) {
-                                getInimigos(i2, inimigosCapturados, &contador, &inventarioCheio);
+                                getInimigos(i2, &inimigosCapturados, &iventario, &inventarioCheio);
                                 i2.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i3.x - 40) && event.mouse.x < (i3.x + 40) && event.mouse.y >(i3.y - 40) && event.mouse.y < (i3.y + 40)) {
                             if ((i3.vida > 0) && !inventarioCheio) {
-                                getInimigos(i3, inimigosCapturados, &contador, &inventarioCheio);
+                                getInimigos(i3, &inimigosCapturados, &iventario, &inventarioCheio);
                                 i3.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i4.x - 40) && event.mouse.x < (i4.x + 40) && event.mouse.y >(i4.y - 40) && event.mouse.y < (i4.y + 40)) {
                             if ((i4.vida > 0) && !inventarioCheio) {
-                                getInimigos(i4, inimigosCapturados, &contador, &inventarioCheio);
+                                getInimigos(i4, &inimigosCapturados, &iventario, &inventarioCheio);
                                 i4.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i5.x - 40) && event.mouse.x < (i5.x + 40) && event.mouse.y >(i5.y - 40) && event.mouse.y < (i5.y + 40)) {
                             if ((i5.vida > 0) && !inventarioCheio) {
-                                getInimigos(i5, inimigosCapturados, &contador, &inventarioCheio);
+                                getInimigos(i5, &inimigosCapturados, &iventario, &inventarioCheio);
                                 i5.vida = 0;
                             }
                         }
@@ -490,14 +671,15 @@ int main()
 
                 case ALLEGRO_EVENT_KEY_DOWN:
                     //E so funciona na porta da fase 1
-                    if (event.keyboard.keycode == ALLEGRO_KEY_E && fase == 1)
+                    if (event.keyboard.keycode == ALLEGRO_KEY_E && fase != 7)
                         if (collide(p1.x - 45, p1.y + 47, p1.x + 40, p1.y - 44, 900, 200, 1280, 720)) {
-                            if (checkar(arr_inimigos, inimigosCapturados, inimigosPrioridade, &contador, &inventarioCheio)) {
+                            if (checkarInimigos(arr_inimigos, inimigosCapturados, inimigosPrioridade, &contador, &inventarioCheio, &erros)) {
                                 condicao = true;
                                 limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &contador);
                             }
-                            else
-                                p1.life = p1.life - 40;
+                            
+                            p1.life = p1.life - (40 * erros);
+                            erros = 0;
                         }
 
                     key[event.keyboard.keycode] = KEY_SEEN | KEY_DOWN;

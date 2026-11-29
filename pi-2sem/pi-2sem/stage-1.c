@@ -12,7 +12,7 @@ void fase_1(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, 
     ALLEGRO_COLOR black = al_map_rgb(0, 0, 0);
 
     //colisão interação com a porta
-    al_draw_filled_rectangle(900, 200, 1200, 720, green);
+    al_draw_rectangle(900, 200, 1200, 690, green,5);
 
     //"Porta"
     if (!(*condicao))
