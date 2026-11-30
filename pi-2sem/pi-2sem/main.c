@@ -6,6 +6,8 @@
 #include <allegro5/allegro_image.h>
 #include <allegro5/keyboard.h>
 #include <allegro5/allegro_font.h>
+#include <allegro5/allegro_audio.h>
+#include <allegro5/allegro_acodec.h>
 #include <math.h>
 #include <string.h>
 #include "Structs.h"
@@ -42,6 +44,10 @@ int main()
     al_init_image_addon();
     al_install_keyboard();
     al_install_mouse();
+
+    al_install_audio();
+    al_init_acodec_addon();
+    al_reserve_samples(5);
 
     //desenhar a tela
     ALLEGRO_DISPLAY* display = al_create_display(1280, 720);
@@ -124,6 +130,13 @@ int main()
     iventario = 0;
     erros = 0;
 
+    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("backgroundsong.mp3", 4, 2048);
+    al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
+    al_set_audio_stream_playmode(musica, ALLEGRO_PLAYMODE_LOOP);   // repete
+    al_set_audio_stream_gain(musica, 0.5f);
+
+    ALLEGRO_AUDIO_STREAM* tiro = al_load_sample("laser.mp3");
+
     while (running) {
         
         faseAtual = fase;
@@ -150,6 +163,7 @@ int main()
                 0                                   // Flags (ex: ALLEGRO_FLIP_HORIZONTAL)
             );
         }
+        al_set_audio_stream_playing(musica, true);
 
         char vida[20];
         snprintf(vida, sizeof(vida), "%d", p1.life);
@@ -665,6 +679,8 @@ int main()
                                 break;
                             }
                         }
+
+                        al_play_sample(tiro, 1.0, 0.0, 1.0, ALLEGRO_PLAYMODE_ONCE, NULL);
                     };
                     break;
 
@@ -711,6 +727,8 @@ int main()
 
     al_destroy_display(display);
     al_destroy_bitmap(spriteSheet);
+    al_destroy_audio_stream(musica);
+    al_destroy_sample(tiro);
     if (card != NULL)
         al_destroy_bitmap(card);
     printf("retornou ao console");
