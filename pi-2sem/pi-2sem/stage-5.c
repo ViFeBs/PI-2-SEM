@@ -5,7 +5,7 @@
 
 bool lendo5 = false;
 
-void fase_5(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, ALLEGRO_BITMAP* image, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta, char* inimigosCapturados, ALLEGRO_EVENT* event) {
+void fase_5(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player* p1, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta, char* inimigosCapturados, ALLEGRO_EVENT* event) {
 
     ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
     ALLEGRO_COLOR yellow = al_map_rgb(227, 176, 36);
@@ -68,11 +68,11 @@ void fase_5(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, 
         desenhaTextoGrande(font, red, 640, 640, 2, "Inventario Cheio");
     }
 
-    if (collide(p1.x - 45, p1.y + 47, p1.x + 40, p1.y - 44, 850, 220, 1050, 410)) {
-        desenhaTextoGrande(font, red, p1.x + 50, p1.y - 60, 2, "Aperte E para Interagir");
+    if (collide(p1->x - 45, p1->y + 47, p1->x + 40, p1->y - 44, 850, 220, 1050, 410)) {
+        desenhaTextoGrande(font, red, p1->x + 50, p1->y - 60, 2, "Aperte E para Interagir");
     }
 
-    al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
+    animaJogador(p1, spriteInimigos);
     //exibe dica
     if (lendo5) {
         al_draw_scaled_bitmap(
@@ -97,7 +97,7 @@ void fase_5(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, 
     switch (event->type) {
     case ALLEGRO_EVENT_KEY_DOWN:
         if (event->keyboard.keycode == ALLEGRO_KEY_E) {
-            if (collide(p1.x - 45, p1.y + 47, p1.x + 40, p1.y - 44, 850, 220, 1050, 410)) {
+            if (collide(p1->x - 45, p1->y + 47, p1->x + 40, p1->y - 44, 850, 220, 1050, 410)) {
                 lendo5 = true;
             }
         }

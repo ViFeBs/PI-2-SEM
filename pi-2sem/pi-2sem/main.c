@@ -66,7 +66,7 @@ int main()
     int tempoReviver = 0;
 
     //Variaveis do personagem
-    struct Player p1 = { 150,500,100,10 };
+    struct Player p1 = { 150,500,100,10,0,0};
     int lifebar = 300;
 
     // Inicializando a bala e a velocidade
@@ -78,7 +78,6 @@ int main()
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60.0);
 
     //carregar imagem
-    ALLEGRO_BITMAP* image = al_load_bitmap("cat.png");
     ALLEGRO_BITMAP* spriteSheet = al_load_bitmap("spritsheet.png");
     ALLEGRO_BITMAP* card = al_load_bitmap("card.png");   //card das perguntas
 
@@ -237,7 +236,7 @@ int main()
                 p.destino = 2;
                 faseIniciada = true;
             }
-            fase_1(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+            fase_1(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
         //fase 2
         if (fase == 2) {
@@ -267,7 +266,7 @@ int main()
                 contador = 0;
                 faseIniciada = true;
             }
-            fase_3(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event, &fila);
+            fase_3(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event, &fila);
         }
         if (fase == 3) {
             if (!faseIniciada) {
@@ -325,7 +324,7 @@ int main()
 
                 faseIniciada = true;
             }
-            fase_4(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+            fase_4(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
         if (fase == 4) {
             if (!faseIniciada) {
@@ -354,7 +353,7 @@ int main()
                 contador = 0;
                 faseIniciada = true;
             }
-            fase_5(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+            fase_5(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
         if (fase == 5) {
             if (!faseIniciada) {
@@ -412,7 +411,7 @@ int main()
 
                 faseIniciada = true;
             }
-            fase_6(arr_inimigos, font, &condicao, p1, image, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
+            fase_6(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event);
         }
         //fase 7: puzzle de funcoes
         if (fase == 7) {
@@ -443,7 +442,7 @@ int main()
             else
                 al_draw_filled_rectangle(p.x1, p.y1, p.x2, p.y2, black);
 
-            fase_2(arr_funcoes, perguntaAtual, tempoErro, font, condicao, p1, image, card);
+            fase_2(arr_funcoes, perguntaAtual, tempoErro, font, condicao, &p1, spriteSheet, card);
         }
         //fim do jogo
         if (fase == 8) {
@@ -711,7 +710,6 @@ int main()
     }
 
     al_destroy_display(display);
-    al_destroy_bitmap(image);
     al_destroy_bitmap(spriteSheet);
     if (card != NULL)
         al_destroy_bitmap(card);

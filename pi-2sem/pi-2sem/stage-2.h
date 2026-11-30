@@ -14,7 +14,7 @@
 //3: f(x) = -x^2
 //4: f(x) = 2
 
-void fase_2(Inimigo* inimigos[], int perguntaAtual, int tempoErro, ALLEGRO_FONT* font, bool condicao, Player p1, ALLEGRO_BITMAP* image, ALLEGRO_BITMAP* card);
+void fase_2(Inimigo* inimigos[], int perguntaAtual, int tempoErro, ALLEGRO_FONT* font, bool condicao, Player* p1, ALLEGRO_BITMAP* image, ALLEGRO_BITMAP* card);
 int respostaCerta(int perguntaAtual);
 void resetaInimigosFuncao(Inimigo* inimigos[]);
 

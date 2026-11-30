@@ -30,6 +30,7 @@ void checkaPorta(Player* p1, Porta* p, int* fase, bool* faseiniciada);
 void desenhaTextoGrande(ALLEGRO_FONT* font, ALLEGRO_COLOR cor, float centroX, float y, float escala, const char* texto);
 void desenhaCard(ALLEGRO_BITMAP* card, ALLEGRO_FONT* font, const char* titulo, const char* linha1, const char* linha2, const char* linha3);
 bool checkar(Inimigo* arr[], char* inimigosCapturados, char* inimigosPrioridade, int* contador, bool* inventarioCheio);
+void animaJogador(Player* p, ALLEGRO_BITMAP* sprites);
 
 
 #endif // !H_UTILS

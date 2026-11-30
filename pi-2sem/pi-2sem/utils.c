@@ -288,3 +288,25 @@ void desenhaCard(ALLEGRO_BITMAP* card, ALLEGRO_FONT* font, const char* titulo, c
     desenhaTextoGrande(font, black, 640, y + 84, 2, linha2);
     desenhaTextoGrande(font, gray, 640, y + 112, 2, linha3);
 }
+
+void animaJogador(Player* p, ALLEGRO_BITMAP* sprites) {
+    const int TOTAL_FRAMES = 4;
+    const int LARGURA_FRAME = 60;
+    const int ALTURA_FRAME = 70;
+    const int INICIO_X = 25;
+    const int INICIO_Y = 700;
+    const int TICKS_POR_FRAME = 8;
+    p->contadorFrames++;
+    if (p->contadorFrames >= TICKS_POR_FRAME) {
+        p->contadorFrames = 0;
+        p->frameAtual = (p->frameAtual + 1) % TOTAL_FRAMES;
+    }
+    al_draw_scaled_bitmap(
+        sprites,
+        INICIO_X + p->frameAtual * LARGURA_FRAME, INICIO_Y,   // o X muda por frame
+        LARGURA_FRAME, ALTURA_FRAME,
+        p->x - 45, p->y - 40,
+        100, 100,
+        0
+    );
+}

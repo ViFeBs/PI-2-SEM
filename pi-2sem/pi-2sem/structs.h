@@ -21,6 +21,8 @@ typedef struct Inimigo
 typedef struct Player
 {
     int x, y, life, speed;
+    int frameAtual;
+    int contadorFrames;
 } Player;
 
 typedef struct Porta

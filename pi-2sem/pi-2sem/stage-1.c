@@ -3,7 +3,7 @@
 #include "utils.h"
 #include <string.h>
 
-void fase_1(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, ALLEGRO_BITMAP* image, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta,char* inimigosCapturados, ALLEGRO_EVENT* event) {
+void fase_1(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player* p1, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta,char* inimigosCapturados, ALLEGRO_EVENT* event) {
     
     ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
     ALLEGRO_COLOR blue = al_map_rgb(0, 0, 255);
@@ -22,7 +22,7 @@ void fase_1(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, 
 
 
     //card com a pergunta do puzzle de ingles
-    if (collide(p1.x - 45, p1.y + 47, p1.x + 40, p1.y - 44, 900, 200, 1280, 720))
+    if (collide(p1->x - 45, p1->y + 47, p1->x + 40, p1->y - 44, 900, 200, 1280, 720))
         desenhaCard(card, font, "Puzzle de Ingles", "How __ I open this door?", "", "Aperte E para responder");
     else
         desenhaCard(card, font, "Puzzle de Ingles", "How __ I open this door?", "Capture as letras certas", "e aperte E na area verde");
@@ -35,5 +35,5 @@ void fase_1(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player p1, 
 
     animaInimigos(inimigos, spriteInimigos);
     exibeInventario(inimigosCapturados, spriteInimigos);
-    al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
+    animaJogador(p1, spriteInimigos);
 }
