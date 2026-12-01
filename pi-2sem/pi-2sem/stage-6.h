@@ -13,5 +13,4 @@
 
 void fase_6(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player* p1, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta, char* inimigosCapturados, ALLEGRO_EVENT* event);
 
-#endif#
-
+#endif

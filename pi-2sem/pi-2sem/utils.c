@@ -203,32 +203,40 @@ void reviveInimigos(char* inimigosPrioridade, Inimigo* arr[], int qtd) {
 }
 
 //função checkar puzzle
-//a resposta certa é "DO": precisa ter um D e um O no inventario
-bool checkarInimigos(Inimigo* arr[], char* inimigosCapturados, char* inimigosPrioridade, int* contador, bool* inventarioCheio, int* erros) {
+//confere as letras do inventario com as letras da resposta (inimigosPrioridade)
+//contador: quantas letras a resposta tem | iventario: quantas letras o jogador capturou
+//cada letra da resposta so pode ser usada uma vez (assim "DD" nao vale como "DO")
+//letra errada ou repetida: sai do inventario, libera a vaga e conta 1 erro
+bool checkarInimigos(Inimigo* arr[], char* inimigosCapturados, char* inimigosPrioridade, int* contador, int* iventario, bool* inventarioCheio, int* erros) {
     int letrasCertas = 0;
-    bool checkada[5] = {false,false,false,false,false};
-    for (int i = 0; i < sizeof(inimigosCapturados); i++) {
-        for (int j = 0; j < sizeof(inimigosPrioridade); j++) {
-            if (inimigosCapturados[i] == inimigosPrioridade[j] && inimigosPrioridade[j] != 0 && inimigosCapturados[i] != 0) {
+    bool usada[5] = { false, false, false, false, false };  //letras da resposta ja encontradas
+
+    //os dois arrays tem 5 posicoes (veja main.c). Nao use sizeof aqui:
+    //dentro da funcao eles sao ponteiros e sizeof daria 8
+    for (int i = 0; i < 5; i++) {
+        if (inimigosCapturados[i] == 0)
+            continue;   //vaga vazia
+
+        bool achou = false;
+        for (int j = 0; j < 5; j++) {
+            if (!usada[j] && inimigosPrioridade[j] != 0 && inimigosCapturados[i] == inimigosPrioridade[j]) {
+                usada[j] = true;
+                achou = true;
                 letrasCertas++;
-                checkada[i] = true;
                 break;
             }
         }
-    }
 
-    for (int k = 0; k < sizeof(inimigosCapturados); k++) {
-        for (int l = 0; l < sizeof(inimigosPrioridade); l++) {
-            if (!checkada[k] && inimigosCapturados[k] != inimigosPrioridade[l] && inimigosPrioridade[l] != 0 && inimigosCapturados[k] != 0) {
-                (*erros)++;
-                inimigosCapturados[k] = 0;
-                break;
-            }
+        if (!achou) {
+            //letra errada ou repetida: tira do inventario e libera a vaga
+            inimigosCapturados[i] = 0;
+            (*iventario)--;
+            *inventarioCheio = false;
+            (*erros)++;
         }
     }
 
-    if ((*contador) == letrasCertas) return true;
-    return false;
+    return letrasCertas == (*contador);
 }
 
 void checkaPorta(Player* p1, Porta* p,int* fase, bool* faseiniciada) {
@@ -241,28 +249,29 @@ void checkaPorta(Player* p1, Porta* p,int* fase, bool* faseiniciada) {
 }
 
 //desenha um texto maior que o normal (a fonte do allegro tem so 8 pixels de altura)
-//escreve o texto numa imagem pequena e depois desenha essa imagem esticada
+//usa uma "transformacao" de escala: o allegro desenha o texto ja ampliado, direto na tela
+//(antes era criada e destruida uma imagem nova a cada texto, o que deixava o jogo lento)
 //centroX: o meio do texto | escala: 2 = dobro do tamanho, 3 = triplo...
 void desenhaTextoGrande(ALLEGRO_FONT* font, ALLEGRO_COLOR cor, float centroX, float y, float escala, const char* texto) {
     int largura = al_get_text_width(font, texto);
-    int altura = al_get_font_line_height(font);
     if (largura <= 0)
         return;
 
-    ALLEGRO_BITMAP* tela = al_get_target_bitmap();
-    ALLEGRO_BITMAP* temp = al_create_bitmap(largura, altura);
+    //guarda a transformacao atual para restaurar depois
+    ALLEGRO_TRANSFORM antiga;
+    al_copy_transform(&antiga, al_get_current_transform());
 
-    //escreve o texto na imagem pequena
-    al_set_target_bitmap(temp);
-    al_clear_to_color(al_map_rgba(0, 0, 0, 0));
+    //amplia e posiciona: o texto comeca em (centroX - metade da largura ampliada, y)
+    ALLEGRO_TRANSFORM t;
+    al_identity_transform(&t);
+    al_scale_transform(&t, escala, escala);
+    al_translate_transform(&t, centroX - (largura * escala) / 2, y);
+    al_compose_transform(&t, &antiga);
+    al_use_transform(&t);
+
     al_draw_text(font, cor, 0, 0, 0, texto);
 
-    //volta para a tela e desenha a imagem esticada
-    al_set_target_bitmap(tela);
-    al_draw_scaled_bitmap(temp, 0, 0, largura, altura,
-        centroX - (largura * escala) / 2, y, largura * escala, altura * escala, 0);
-
-    al_destroy_bitmap(temp);
+    al_use_transform(&antiga);
 }
 
 //desenha o card das perguntas no topo da tela (serve para qualquer puzzle)
@@ -296,11 +305,11 @@ void animaJogador(Player* p, ALLEGRO_BITMAP* sprites) {
     const int INICIO_X = 25;
     const int INICIO_Y = 700;
     const int TICKS_POR_FRAME = 8;
-    p->contadorFrames++;
-    if (p->contadorFrames >= TICKS_POR_FRAME) {
-        p->contadorFrames = 0;
-        p->frameAtual = (p->frameAtual + 1) % TOTAL_FRAMES;
-    }
+    //o frame e calculado pelo relogio (al_get_time), e nao contando chamadas:
+    //esta funcao roda a cada evento (mouse, teclado...), entao contar chamadas
+    //fazia a animacao acelerar quando o mouse se mexia
+    //(TICKS_POR_FRAME / 60.0 = quantos segundos cada frame fica na tela)
+    p->frameAtual = (int)(al_get_time() / (TICKS_POR_FRAME / 60.0)) % TOTAL_FRAMES;
     al_draw_scaled_bitmap(
         sprites,
         INICIO_X + p->frameAtual * LARGURA_FRAME, INICIO_Y,   // o X muda por frame

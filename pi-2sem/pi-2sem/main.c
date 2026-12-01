@@ -33,8 +33,24 @@ bool faseIniciada;
 #define KEY_DOWN     2
 #define MAX_BALAS 100
 
+//visual do menu: 1 = pergaminho, 2 = quadro-negro, 3 = caderno azul
+#ifndef TEMA_MENU
+#define TEMA_MENU 1
+#endif
 
 
+
+
+//desenha uma tecla do teclado (usada no menu para mostrar o W A S D)
+//cx, cy: centro da tecla | a "base" mais escura embaixo da a sensacao de tecla de verdade
+static void desenhaTecla(ALLEGRO_FONT* font, float cx, float cy, const char* letra,
+                         ALLEGRO_COLOR face, ALLEGRO_COLOR base, ALLEGRO_COLOR texto) {
+    float meiaL = 16, meiaA = 14;
+    al_draw_filled_rounded_rectangle(cx - meiaL, cy - meiaA + 4, cx + meiaL, cy + meiaA + 4, 6, 6, base);   //base
+    al_draw_filled_rounded_rectangle(cx - meiaL, cy - meiaA, cx + meiaL, cy + meiaA, 6, 6, face);           //topo
+    al_draw_rounded_rectangle(cx - meiaL, cy - meiaA, cx + meiaL, cy + meiaA, 6, 6, base, 1);
+    desenhaTextoGrande(font, texto, cx, cy - 8, 2, letra);
+}
 
 int main()
 {
@@ -70,6 +86,21 @@ int main()
 
     //contador para reviver os inimigos (o timer roda 60 vezes por segundo)
     int tempoReviver = 0;
+
+    //cronometro do jogo: conta os frames desde o "Novo Jogo" (60 frames = 1 segundo)
+    //volta a zero quando o jogador morre
+    int framesJogo = 0;
+    char textoTempo[40];
+
+    //botao "Iniciar Jogo" do menu (centro e tamanho normal)
+    float botaoX = 640, botaoY = 300;
+    float botaoLargura = 340, botaoAltura = 80;
+    float escalaBotao = 1.0f;     //cresce um pouco quando o mouse passa por cima
+    bool mouseNoBotao = false;
+
+    //gato alien de enfeite no menu (flutua ao lado do botao)
+    //campos: x, y, vida, velocidade, contador de animacao, frame atual
+    Player gatoMenu = { 1000, 280, 100, 0, 0, 0 };
 
     //Variaveis do personagem
     struct Player p1 = { 150,500,100,10,0,0};
@@ -131,11 +162,15 @@ int main()
     erros = 0;
 
     ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("backgroundsong.mp3", 4, 2048);
-    al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
-    al_set_audio_stream_playmode(musica, ALLEGRO_PLAYMODE_LOOP);   // repete
-    al_set_audio_stream_gain(musica, 0.5f);
+    //se o arquivo nao for encontrado, o jogo continua sem musica (em vez de travar)
+    if (musica != NULL) {
+        al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
+        al_set_audio_stream_playmode(musica, ALLEGRO_PLAYMODE_LOOP);   // repete
+        al_set_audio_stream_gain(musica, 0.5f);
+        al_set_audio_stream_playing(musica, true);   //liga a musica uma vez so
+    }
 
-    ALLEGRO_AUDIO_STREAM* tiro = al_load_sample("laser.mp3");
+    ALLEGRO_SAMPLE* tiro = al_load_sample("laser.mp3");
 
     while (running) {
         
@@ -150,9 +185,20 @@ int main()
         ALLEGRO_EVENT event;
         al_wait_for_event(fila, &event);
 
+        //ignora os eventos que o jogo nao usa (movimento do mouse, repeticao de tecla...)
+        //sem isso, cada movimento do mouse redesenhava a tela inteira, e o jogo travava
+        //(o menu le a posicao do mouse com al_get_mouse_state, entao nao precisa deles)
+        if (event.type != ALLEGRO_EVENT_TIMER &&
+            event.type != ALLEGRO_EVENT_KEY_DOWN &&
+            event.type != ALLEGRO_EVENT_KEY_UP &&
+            event.type != ALLEGRO_EVENT_MOUSE_BUTTON_DOWN &&
+            event.type != ALLEGRO_EVENT_DISPLAY_CLOSE)
+            continue;
+
         //desenhar elementos na tela
         al_clear_to_color(al_map_rgb(255, 255, 255));
-        if (fase != 0) {
+        //fundo do jogo (no menu tambem, para ele mostrar a tela da primeira fase)
+        if (spriteSheet != NULL) {
             al_draw_scaled_bitmap(
                 spriteSheet,                     // A sprite sheet carregada
                 0, 0,                           // Posição X e Y do quadro na imagem original
@@ -163,17 +209,19 @@ int main()
                 0                                   // Flags (ex: ALLEGRO_FLIP_HORIZONTAL)
             );
         }
-        al_set_audio_stream_playing(musica, true);
 
-        char vida[20];
-        snprintf(vida, sizeof(vida), "%d", p1.life);
-        if (p1.life > 0) {
-            float lifebarfim = 50 + (p1.life / 100.0f) * 250.0f;
-            al_draw_filled_rectangle(50, 50, 300, 70, darkred);
-            al_draw_filled_rectangle(50, 50, lifebarfim, 70, red);
+        //barra de vida (so durante o jogo, nao no menu)
+        if (fase != 0) {
+            char vida[20];
+            snprintf(vida, sizeof(vida), "%d", p1.life);
+            if (p1.life > 0) {
+                float lifebarfim = 50 + (p1.life / 100.0f) * 250.0f;
+                al_draw_filled_rectangle(50, 50, 300, 70, darkred);
+                al_draw_filled_rectangle(50, 50, lifebarfim, 70, red);
+            }
+            al_draw_text(font, white, 175, 55, ALLEGRO_ALIGN_CENTER, vida);
+            al_draw_text(font, black, 40, 55, ALLEGRO_ALIGN_CENTER, "HP: ");
         }
-        al_draw_text(font, white, 175, 55, ALLEGRO_ALIGN_CENTER, vida);
-        al_draw_text(font, black, 40, 55, ALLEGRO_ALIGN_CENTER, "HP: ");
 
         
 
@@ -186,14 +234,171 @@ int main()
 
         //menu
         if (fase == 0) {
-            al_draw_filled_rectangle(600, 180, 680, 200, red);
-            al_draw_text(font, black, 640, 180, ALLEGRO_ALIGN_CENTER, "Novo Jogo");
+            //==================== CORES DO MENU ====================
+            //troque o numero para mudar o visual do menu:
+            //1 = pergaminho (combina com o card das perguntas)
+            //2 = quadro-negro
+            //3 = caderno azul com lapis amarelo
+            int temaMenu = TEMA_MENU;
+
+            //(al_premul_rgba faz a cor ficar transparente; o ultimo numero e a opacidade, de 0 a 255)
+            ALLEGRO_COLOR corPainel, corBorda, corTitulo, corSubtitulo, corTexto, corDestaque;
+            ALLEGRO_COLOR corEtiqueta, corBordaEtiqueta, corTextoEtiqueta;
+            ALLEGRO_COLOR corBotao, corBordaBotao, corTextoBotao;
+            ALLEGRO_COLOR corBotaoHover, corBordaBotaoHover, corTextoBotaoHover;
+            if (temaMenu == 2) {           //quadro-negro
+                corPainel = al_premul_rgba(38, 70, 52, 235);
+                corBorda = al_map_rgb(150, 105, 60);           //moldura de madeira
+                corTitulo = al_map_rgb(240, 240, 230);         //giz branco
+                corSubtitulo = al_map_rgb(200, 215, 200);
+                corTexto = al_map_rgb(235, 235, 225);
+                corDestaque = al_map_rgb(240, 215, 120);       //giz amarelo
+                corEtiqueta = al_map_rgb(52, 90, 68);
+                corBordaEtiqueta = al_map_rgb(200, 210, 195);
+                corTextoEtiqueta = al_map_rgb(245, 245, 235);
+                corBotao = al_map_rgb(150, 105, 60);
+                corBordaBotao = al_map_rgb(110, 75, 40);
+                corTextoBotao = al_map_rgb(250, 240, 215);
+                corBotaoHover = al_map_rgb(240, 215, 120);
+                corBordaBotaoHover = al_map_rgb(150, 105, 60);
+                corTextoBotaoHover = al_map_rgb(38, 70, 52);
+            }
+            else if (temaMenu == 3) {      //caderno azul com lapis amarelo
+                corPainel = al_premul_rgba(240, 246, 252, 240);
+                corBorda = al_map_rgb(120, 160, 200);
+                corTitulo = al_map_rgb(36, 71, 107);           //azul de caneta
+                corSubtitulo = al_map_rgb(80, 110, 140);
+                corTexto = al_map_rgb(40, 60, 85);
+                corDestaque = al_map_rgb(36, 71, 107);
+                corEtiqueta = al_map_rgb(255, 255, 255);
+                corBordaEtiqueta = al_map_rgb(120, 160, 200);
+                corTextoEtiqueta = al_map_rgb(36, 71, 107);
+                corBotao = al_map_rgb(242, 193, 78);           //amarelo de lapis
+                corBordaBotao = al_map_rgb(200, 150, 50);
+                corTextoBotao = al_map_rgb(36, 71, 107);
+                corBotaoHover = al_map_rgb(255, 210, 100);
+                corBordaBotaoHover = al_map_rgb(36, 71, 107);
+                corTextoBotaoHover = al_map_rgb(36, 71, 107);
+            }
+            else {                         //1: pergaminho
+                corPainel = al_premul_rgba(244, 232, 200, 200);
+                corBorda = al_map_rgb(139, 94, 52);
+                corTitulo = al_map_rgb(92, 58, 30);            //marrom escuro
+                corSubtitulo = al_map_rgb(125, 95, 65);
+                corTexto = al_map_rgb(70, 50, 32);
+                corDestaque = al_map_rgb(150, 70, 40);
+                corEtiqueta = al_map_rgb(255, 250, 235);
+                corBordaEtiqueta = al_map_rgb(170, 130, 85);
+                corTextoEtiqueta = al_map_rgb(92, 58, 30);
+                corBotao = al_map_rgb(139, 94, 52);            //madeira
+                corBordaBotao = al_map_rgb(101, 67, 33);
+                corTextoBotao = al_map_rgb(250, 240, 215);
+                corBotaoHover = al_map_rgb(176, 122, 70);      //madeira mais clara
+                corBordaBotaoHover = al_map_rgb(250, 240, 215);
+                corTextoBotaoHover = al_map_rgb(255, 255, 255);
+            }
+            //=======================================================
+
+            //fundo: o cenario da fase intermediaria (sala com as estantes de livros)
+            if (spriteSheet != NULL)
+                desenhaEstantes(spriteSheet);
+
+            //escurece so um pouco o fundo para o menu aparecer melhor
+            al_draw_filled_rectangle(0, 0, 1280, 720, al_map_rgba(0, 0, 0, 70));
+
+            //gato alien flutuando: sin() vai de -1 a 1, entao o y oscila entre 270 e 290
+            //(* 2 = velocidade da oscilacao | * 10 = quanto ele sobe e desce)
+            if (spriteSheet != NULL) {
+                gatoMenu.y = 280 + sin(al_get_time() * 2) * 10;
+                animaJogador(&gatoMenu, spriteSheet);
+            }
+
+            //titulo (troque pelo nome do jogo)
+            al_draw_filled_rounded_rectangle(200, 55, 1080, 205, 20, 20, corPainel);
+            al_draw_rounded_rectangle(200, 55, 1080, 205, 20, 20, corBorda, 2);
+            desenhaTextoGrande(font, corTitulo, 640, 80, 7, "JOGO EDUCATIVO");
+            desenhaTextoGrande(font, corSubtitulo, 640, 160, 2, "Resolva os puzzles para abrir as portas");
+
+            //o mouse esta em cima do botao? (usa o tamanho normal do botao)
+            ALLEGRO_MOUSE_STATE mouse;
+            al_get_mouse_state(&mouse);
+            bool emCima = mouse.x > botaoX - botaoLargura / 2 && mouse.x < botaoX + botaoLargura / 2 &&
+                          mouse.y > botaoY - botaoAltura / 2 && mouse.y < botaoY + botaoAltura / 2;
+
+            //troca o cursor para a "maozinha" so quando entra ou sai do botao
+            if (emCima != mouseNoBotao) {
+                al_set_system_mouse_cursor(display, emCima ? ALLEGRO_SYSTEM_MOUSE_CURSOR_LINK : ALLEGRO_SYSTEM_MOUSE_CURSOR_DEFAULT);
+                mouseNoBotao = emCima;
+            }
+
+            //botao (com o mouse em cima ele troca de cor e cresce um pouco)
+            float meiaL = botaoLargura * escalaBotao / 2;
+            float meiaA = botaoAltura * escalaBotao / 2;
+            al_draw_filled_rounded_rectangle(botaoX - meiaL + 4, botaoY - meiaA + 5, botaoX + meiaL + 4, botaoY + meiaA + 5, 20, 20, al_map_rgba(0, 0, 0, 70)); //sombra
+            al_draw_filled_rounded_rectangle(botaoX - meiaL, botaoY - meiaA, botaoX + meiaL, botaoY + meiaA, 20, 20, emCima ? corBotaoHover : corBotao);
+            al_draw_rounded_rectangle(botaoX - meiaL, botaoY - meiaA, botaoX + meiaL, botaoY + meiaA, 20, 20, emCima ? corBordaBotaoHover : corBordaBotao, 3);
+
+            //texto centralizado no botao (a fonte tem 8 pixels de altura)
+            float escalaTexto = 3 * escalaBotao;
+            desenhaTextoGrande(font, emCima ? corTextoBotaoHover : corTextoBotao, botaoX, botaoY - (8 * escalaTexto) / 2, escalaTexto, "INICIAR JOGO");
+
+            //painel "como jogar"
+            float painelX1 = 200, painelY1 = 368, painelX2 = 1080, painelY2 = 692;
+            al_draw_filled_rounded_rectangle(painelX1, painelY1, painelX2, painelY2, 20, 20, corPainel);
+            al_draw_rounded_rectangle(painelX1, painelY1, painelX2, painelY2, 20, 20, corBorda, 2);
+            desenhaTextoGrande(font, corDestaque, 640, painelY1 + 20, 3, "COMO JOGAR");
+            al_draw_line(painelX1 + 60, painelY1 + 58, painelX2 - 60, painelY1 + 58, corBordaEtiqueta, 1);
+
+            float centroTeclas = 365;     //centro da coluna das teclas
+            float colunaTexto = 510;      //onde comecam as descricoes
+
+            //1a linha: W A S D desenhadas como no teclado (W em cima, A S D embaixo)
+            float topoY = painelY1 + 84, baixoY = painelY1 + 118;
+            desenhaTecla(font, centroTeclas, topoY, "W", corEtiqueta, corBordaEtiqueta, corTextoEtiqueta);
+            desenhaTecla(font, centroTeclas - 36, baixoY, "A", corEtiqueta, corBordaEtiqueta, corTextoEtiqueta);
+            desenhaTecla(font, centroTeclas, baixoY, "S", corEtiqueta, corBordaEtiqueta, corTextoEtiqueta);
+            desenhaTecla(font, centroTeclas + 36, baixoY, "D", corEtiqueta, corBordaEtiqueta, corTextoEtiqueta);
+            const char* textoAndar = "Andar pela sala";
+            desenhaTextoGrande(font, corTexto, colunaTexto + al_get_text_width(font, textoAndar), (topoY + baixoY) / 2 - 8, 2, textoAndar);
+
+            //demais linhas: a tecla dentro de uma "etiqueta" e o que ela faz ao lado
+            const char* teclas[3] = { "CLIQUE ESQ.", "CLIQUE DIR.", "E" };
+            const char* acoes[3] = { "Atirar nos inimigos", "Capturar uma letra", "Responder o puzzle (area verde)" };
+            for (int t = 0; t < 3; t++) {
+                float linhaY = painelY1 + 168 + t * 42;     //centro vertical da linha
+
+                float etiquetaX1 = centroTeclas - 115, etiquetaX2 = centroTeclas + 115;
+                al_draw_filled_rounded_rectangle(etiquetaX1, linhaY - 16, etiquetaX2, linhaY + 16, 10, 10, corEtiqueta);
+                al_draw_rounded_rectangle(etiquetaX1, linhaY - 16, etiquetaX2, linhaY + 16, 10, 10, corBordaEtiqueta, 1);
+                desenhaTextoGrande(font, corTextoEtiqueta, centroTeclas, linhaY - 8, 2, teclas[t]);
+
+                //descricao alinhada a esquerda (desenhaTextoGrande centraliza, entao calculamos o centro)
+                float larguraTexto = al_get_text_width(font, acoes[t]) * 2;
+                desenhaTextoGrande(font, corTexto, colunaTexto + larguraTexto / 2, linhaY - 8, 2, acoes[t]);
+            }
+
+            //objetivo no rodape do painel
+            desenhaTextoGrande(font, corDestaque, 640, painelY2 - 34, 2, "Capture as letras certas e complete a frase!");
+
             switch (event.type) {
+                case ALLEGRO_EVENT_TIMER: {
+                    //efeito: o botao cresce/encolhe aos poucos ate o tamanho alvo
+                    float alvo = emCima ? 1.1f : 1.0f;
+                    escalaBotao += (alvo - escalaBotao) * 0.25f;
+                    break;
+                }
                 case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN:
-                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_LEFT) {
-                        if (event.mouse.x > 600 && event.mouse.x < 680 && event.mouse.y > 180 && event.mouse.y < 200)
-                            fase = 1;
-                    };
+                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_LEFT && emCima) {
+                        fase = 1;
+                        framesJogo = 0;   //comeca o cronometro do zero
+                        escalaBotao = 1.0f;
+                        mouseNoBotao = false;
+                        al_set_system_mouse_cursor(display, ALLEGRO_SYSTEM_MOUSE_CURSOR_DEFAULT);
+                    }
+                    break;
+                case ALLEGRO_EVENT_KEY_DOWN:
+                    if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
+                        running = false;
                     break;
                 case ALLEGRO_EVENT_DISPLAY_CLOSE:
                     running = false;
@@ -240,6 +445,7 @@ int main()
                 arr_inimigos[3] = &i4;
                 arr_inimigos[4] = &i5;
 
+                memset(inimigosPrioridade, 0, sizeof(inimigosPrioridade)); //limpa a resposta da fase anterior
                 inimigosPrioridade[0] = 'D';
                 inimigosPrioridade[1] = 'O';
                 contador = 2;
@@ -280,7 +486,7 @@ int main()
                 contador = 0;
                 faseIniciada = true;
             }
-            fase_3(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event, &fila);
+            fase_3(arr_inimigos, font, &condicao, &p1, &inventarioCheio, lifebar, spriteSheet, card, &p, inimigosCapturados, &event, fila);
         }
         if (fase == 3) {
             if (!faseIniciada) {
@@ -321,6 +527,7 @@ int main()
                 arr_inimigos[3] = &i4;
                 arr_inimigos[4] = &i5;
 
+                memset(inimigosPrioridade, 0, sizeof(inimigosPrioridade)); //limpa a resposta da fase anterior
                 inimigosPrioridade[0] = 'G';
                 inimigosPrioridade[1] = 'O';
                 inimigosPrioridade[2] = 'E';
@@ -408,6 +615,7 @@ int main()
                 arr_inimigos[3] = &i4;
                 arr_inimigos[4] = &i5;
 
+                memset(inimigosPrioridade, 0, sizeof(inimigosPrioridade)); //limpa a resposta da fase anterior
                 inimigosPrioridade[0] = 'B';
                 inimigosPrioridade[1] = 'U';
                 inimigosPrioridade[2] = 'Y';
@@ -462,6 +670,11 @@ int main()
         if (fase == 8) {
             desenhaTextoGrande(font, white, 640, 320, 3, "Parabens! Voce terminou o jogo.");
             desenhaTextoGrande(font, white, 640, 370, 2, "Aperte ESC para sair");
+
+            //tempo total (o cronometro parou quando o jogador chegou aqui)
+            int segundosTotais = framesJogo / 60;
+            snprintf(textoTempo, sizeof(textoTempo), "Voce terminou em %d:%02d", segundosTotais / 60, segundosTotais % 60);
+            desenhaTextoGrande(font, white, 640, 420, 2, textoTempo);
             if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE)
                 running = false;
             if (event.type == ALLEGRO_EVENT_KEY_DOWN && event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
@@ -469,8 +682,15 @@ int main()
         }
 
         
-        if (fase != 0 || fase != 8) {
-            exibeInventario(&inimigosCapturados, spriteSheet);
+        //so roda o jogo fora do menu (0) e da tela final (8)
+        //(faseAtual != 0: o clique que saiu do menu nao vira tiro no jogo)
+        if (fase != 0 && fase != 8 && faseAtual != 0) {
+            exibeInventario(inimigosCapturados, spriteSheet);
+
+            //cronometro no canto superior direito: minutos:segundos
+            int segundosJogo = framesJogo / 60;
+            snprintf(textoTempo, sizeof(textoTempo), "%d:%02d", segundosJogo / 60, segundosJogo % 60);
+            desenhaTextoGrande(font, white, 1180, 50, 3, textoTempo);
             switch (event.type)
             {
                 case ALLEGRO_EVENT_TIMER:
@@ -480,6 +700,7 @@ int main()
                         for (int b = 0; b < 100; b++)
                             bullet[b].estado = 0;
                     }
+                    framesJogo++;   //o timer roda 60 vezes por segundo
                     verificaAtaque(inimigosAtuais, &p1);
 
                     //jogador morreu: volta pro menu e reseta tudo
@@ -500,6 +721,8 @@ int main()
 
                         perguntaAtual = 0;
                         tempoErro = 0;
+                        framesJogo = 0;   //morreu: o cronometro volta a zero
+                        memset(key, 0, sizeof(key)); //solta as teclas (no menu o teclado nao e lido)
                         for (int b = 0; b < MAX_BALAS; b++)
                             bullet[b].estado = 0;
                         break;
@@ -605,34 +828,35 @@ int main()
                 case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN:
                     //fase 1: botao direito captura a letra
                    
-                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT) {
+                    //(nas fases sem letras os inimigos ficam invuneraveis e invisiveis: nao da para capturar)
+                    if (event.mouse.button == ALLEGRO_MOUSE_BUTTON_RIGHT && fase != 7 && !i1.invuneravel) {
                         if (event.mouse.x > (i1.x - 40) && event.mouse.x < (i1.x + 40) && event.mouse.y >(i1.y - 40) && event.mouse.y < (i1.y + 40)) {
                             if ((i1.vida > 0) && !inventarioCheio) {
-                                getInimigos(i1, &inimigosCapturados, &iventario, &inventarioCheio);
+                                getInimigos(i1, inimigosCapturados, &iventario, &inventarioCheio);
                                 i1.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i2.x - 40) && event.mouse.x < (i2.x + 40) && event.mouse.y >(i2.y - 40) && event.mouse.y < (i2.y + 40)) {
                             if ((i2.vida > 0) && !inventarioCheio) {
-                                getInimigos(i2, &inimigosCapturados, &iventario, &inventarioCheio);
+                                getInimigos(i2, inimigosCapturados, &iventario, &inventarioCheio);
                                 i2.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i3.x - 40) && event.mouse.x < (i3.x + 40) && event.mouse.y >(i3.y - 40) && event.mouse.y < (i3.y + 40)) {
                             if ((i3.vida > 0) && !inventarioCheio) {
-                                getInimigos(i3, &inimigosCapturados, &iventario, &inventarioCheio);
+                                getInimigos(i3, inimigosCapturados, &iventario, &inventarioCheio);
                                 i3.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i4.x - 40) && event.mouse.x < (i4.x + 40) && event.mouse.y >(i4.y - 40) && event.mouse.y < (i4.y + 40)) {
                             if ((i4.vida > 0) && !inventarioCheio) {
-                                getInimigos(i4, &inimigosCapturados, &iventario, &inventarioCheio);
+                                getInimigos(i4, inimigosCapturados, &iventario, &inventarioCheio);
                                 i4.vida = 0;
                             }
                         }
                         if (event.mouse.x > (i5.x - 40) && event.mouse.x < (i5.x + 40) && event.mouse.y >(i5.y - 40) && event.mouse.y < (i5.y + 40)) {
                             if ((i5.vida > 0) && !inventarioCheio) {
-                                getInimigos(i5, &inimigosCapturados, &iventario, &inventarioCheio);
+                                getInimigos(i5, inimigosCapturados, &iventario, &inventarioCheio);
                                 i5.vida = 0;
                             }
                         }
@@ -680,7 +904,8 @@ int main()
                             }
                         }
 
-                        al_play_sample(tiro, 1.0, 0.0, 1.0, ALLEGRO_PLAYMODE_ONCE, NULL);
+                        if (tiro != NULL)
+                            al_play_sample(tiro, 1.0, 0.0, 1.0, ALLEGRO_PLAYMODE_ONCE, NULL);
                     };
                     break;
 
@@ -688,9 +913,9 @@ int main()
                     //E so funciona na porta da fase 1
                     if (event.keyboard.keycode == ALLEGRO_KEY_E && fase != 7)
                         if (collide(p1.x - 45, p1.y + 47, p1.x + 40, p1.y - 44, 900, 200, 1280, 720)) {
-                            if (checkarInimigos(arr_inimigos, inimigosCapturados, inimigosPrioridade, &contador, &inventarioCheio, &erros)) {
+                            if (checkarInimigos(arr_inimigos, inimigosCapturados, inimigosPrioridade, &contador, &iventario, &inventarioCheio, &erros)) {
                                 condicao = true;
-                                limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &contador);
+                                limpaInventario(spriteSheet, inimigosCapturados, &inventarioCheio, &iventario);
                             }
                             
                             p1.life = p1.life - (40 * erros);
@@ -720,15 +945,21 @@ int main()
             }
 
         }
-        //atualiza os elementos graficos da tela (so aqui, uma vez por volta do loop)
-        al_flip_display();
+        //atualiza a tela so no evento do timer (60 vezes por segundo) e quando nao ha
+        //outros eventos esperando na fila. Antes a tela era atualizada a CADA evento
+        //(cada movimento do mouse, cada tecla...). Como o al_flip_display espera o
+        //monitor, os eventos se acumulavam na fila e o jogo dava "travadas".
+        if (event.type == ALLEGRO_EVENT_TIMER && al_is_event_queue_empty(fila))
+            al_flip_display();
 
     }
 
     al_destroy_display(display);
     al_destroy_bitmap(spriteSheet);
-    al_destroy_audio_stream(musica);
-    al_destroy_sample(tiro);
+    if (musica != NULL)
+        al_destroy_audio_stream(musica);
+    if (tiro != NULL)
+        al_destroy_sample(tiro);
     if (card != NULL)
         al_destroy_bitmap(card);
     printf("retornou ao console");

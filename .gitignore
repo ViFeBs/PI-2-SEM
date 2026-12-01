@@ -53,7 +53,17 @@ dkms.conf
 
 # debug information files
 *.dwo
-pi-2sem\pi-2sem\x64\Debug\pi-2sem.log
+
+# Visual Studio
+.vs/
+x64/
+Debug/
+Release/
+*.tlog
+*.recipe
+*.lastbuildstate
+*.log
+*.user
 
 # Pacotes NuGet
 packages/

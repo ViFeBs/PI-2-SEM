@@ -5,12 +5,9 @@
 
 bool lendo = false;
 
-void fase_3(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player* p1, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta, char* inimigosCapturados, ALLEGRO_EVENT* event, ALLEGRO_EVENT_QUEUE* fila) {
-
-    ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
-    ALLEGRO_COLOR yellow = al_map_rgb(227, 176, 36);
-    ALLEGRO_COLOR black = al_map_rgb(0, 0, 0);
-
+//desenha as 4 estantes de livros da fase intermediaria
+//(fica separado para o menu poder usar o mesmo cenario de fundo)
+void desenhaEstantes(ALLEGRO_BITMAP* spriteInimigos) {
     al_draw_scaled_bitmap(
         spriteInimigos,                     // A sprite sheet carregada
         0, 620,                           // Posição X e Y do quadro na imagem original
@@ -50,6 +47,17 @@ void fase_3(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player* p1,
         200, 200,                          // Escala
         0                                   // Flags (ex: ALLEGRO_FLIP_HORIZONTAL)
     );
+}
+
+
+void fase_3(Inimigo* inimigos[], ALLEGRO_FONT* font, bool* condicao, Player* p1, bool* inventarioCheio, int lifebar, ALLEGRO_BITMAP* spriteInimigos, ALLEGRO_BITMAP* card, Porta* porta, char* inimigosCapturados, ALLEGRO_EVENT* event, ALLEGRO_EVENT_QUEUE* fila) {
+
+    ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
+    ALLEGRO_COLOR yellow = al_map_rgb(227, 176, 36);
+    ALLEGRO_COLOR black = al_map_rgb(0, 0, 0);
+
+    //as 4 estantes de livros (o mesmo desenho aparece no fundo do menu)
+    desenhaEstantes(spriteInimigos);
 
     //interação com os livros
     //al_draw_filled_rectangle(150, 220, 360, 410, yellow);
