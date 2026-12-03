@@ -319,3 +319,5 @@ void animaJogador(Player* p, ALLEGRO_BITMAP* sprites) {
         0
     );
 }
+
+

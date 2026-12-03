@@ -18,6 +18,9 @@
 #include "stage-5.h"
 #include "stage-6.h"
 #include "utils.h"
+#include <allegro5/allegro_windows.h>
+#include <windows.h>
+#include "resource.h"
 
 
 //variavies globais
@@ -68,6 +71,12 @@ int main()
     //desenhar a tela
     ALLEGRO_DISPLAY* display = al_create_display(1280, 720);
 
+    HWND hwnd = al_get_win_window_handle(display);
+    HICON ico = LoadIconA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDI_ICON1));
+    SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM)ico);
+    SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)ico);
+
+
     //inicia texto
     ALLEGRO_FONT* font = al_create_builtin_font();
 
@@ -115,8 +124,8 @@ int main()
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60.0);
 
     //carregar imagem
-    ALLEGRO_BITMAP* spriteSheet = al_load_bitmap("spritsheet.png");
-    ALLEGRO_BITMAP* card = al_load_bitmap("card.png");   //card das perguntas
+    ALLEGRO_BITMAP* spriteSheet = al_load_bitmap("assets/spritsheet.png");
+    ALLEGRO_BITMAP* card = al_load_bitmap("assets/card.png");   //card das perguntas
 
     //carregar fila de eventos para observar os eventos do teclado
     ALLEGRO_EVENT_QUEUE* fila = al_create_event_queue();
@@ -161,7 +170,7 @@ int main()
     iventario = 0;
     erros = 0;
 
-    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("backgroundsong.mp3", 4, 2048);
+    ALLEGRO_AUDIO_STREAM* musica = al_load_audio_stream("assets/backgroundsong.mp3", 4, 2048);
     //se o arquivo nao for encontrado, o jogo continua sem musica (em vez de travar)
     if (musica != NULL) {
         al_attach_audio_stream_to_mixer(musica, al_get_default_mixer());
@@ -170,10 +179,10 @@ int main()
         al_set_audio_stream_playing(musica, true);   //liga a musica uma vez so
     }
 
-    ALLEGRO_SAMPLE* tiro = al_load_sample("laser.mp3");
+    ALLEGRO_SAMPLE* tiro = al_load_sample("assets/laser.mp3");
 
     while (running) {
-        
+
         faseAtual = fase;
         ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
         ALLEGRO_COLOR black = al_map_rgb(0, 0, 0);
@@ -904,10 +913,12 @@ int main()
                             }
                         }
 
-                        if (tiro != NULL)
-                            al_play_sample(tiro, 1.0, 0.0, 1.0, ALLEGRO_PLAYMODE_ONCE, NULL);
+                        
                     };
+                    if (tiro != NULL)
+                        al_play_sample(tiro, 1.0, 0.0, 1.0, ALLEGRO_PLAYMODE_ONCE, NULL);
                     break;
+
 
                 case ALLEGRO_EVENT_KEY_DOWN:
                     //E so funciona na porta da fase 1
@@ -939,7 +950,7 @@ int main()
                         bullet[i].x_bullet,
                         bullet[i].y_bullet,
                         6,
-                        black
+                        red
                     );
                 }
             }
