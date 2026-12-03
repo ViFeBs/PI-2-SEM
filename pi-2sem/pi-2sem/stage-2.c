@@ -81,16 +81,13 @@ void resetaInimigosFuncao(Inimigo* inimigos[]) {
     }
 }
 
-void fase_2(Inimigo* inimigos[], int perguntaAtual, int tempoErro, ALLEGRO_FONT* font, bool condicao, Player p1, ALLEGRO_BITMAP* image, ALLEGRO_BITMAP* card) {
+void fase_2(Inimigo* inimigos[], int perguntaAtual, int tempoErro, ALLEGRO_FONT* font, bool condicao, Player* p1, ALLEGRO_BITMAP* image, ALLEGRO_BITMAP* card) {
     ALLEGRO_COLOR red = al_map_rgb(255, 0, 0);
     ALLEGRO_COLOR darkred = al_map_rgb(150, 2, 2);
     ALLEGRO_COLOR yellow = al_map_rgb(227, 176, 36);
     ALLEGRO_COLOR black = al_map_rgb(0, 0, 0);
     ALLEGRO_COLOR white = al_map_rgb(255, 255, 255);
 
-    //"Porta" (abre quando todas as perguntas forem respondidas)
-    if (!condicao)
-        al_draw_filled_rectangle(1200, 10, 1280, 720, yellow);
 
     //card com a pergunta (desenhado antes dos inimigos, para eles passarem por cima)
     if (perguntaAtual < TOTAL_PERGUNTAS) {
@@ -112,15 +109,5 @@ void fase_2(Inimigo* inimigos[], int perguntaAtual, int tempoErro, ALLEGRO_FONT*
         desenhaTextoGrande(font, red, 640, 640, 2, "Grafico errado! -20 de vida");
 
     //barra de vida (igual a da fase 1)
-    char vida[20];
-    snprintf(vida, sizeof(vida), "%d", p1.life);
-    if (p1.life > 0) {
-        float lifebarfim = 50 + (p1.life / 100.0f) * 250.0f;
-        al_draw_filled_rectangle(50, 50, 300, 70, darkred);
-        al_draw_filled_rectangle(50, 50, lifebarfim, 70, red);
-    }
-    al_draw_text(font, white, 175, 55, ALLEGRO_ALIGN_CENTER, vida);
-    al_draw_text(font, black, 40, 55, ALLEGRO_ALIGN_CENTER, "HP: ");
-
-    al_draw_bitmap(image, p1.x - 50, p1.y - 50, 0);
+    animaJogador(p1, image);
 }

@@ -3,5 +3,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Instalador-Game/Instalador-Game.vdproj" Type="Installer">
+    <Build Solution="Release|x64" />
+  </Project>
   <Project Path="pi-2sem/pi-2sem.vcxproj" Id="7040e2cc-52bf-406f-9309-e0d1f5fd0ddb" />
 </Solution>
